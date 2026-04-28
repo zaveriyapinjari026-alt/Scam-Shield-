@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ScamShield India — Fraud Detection System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root[data-theme="dark"] {
+  --bg-primary:    #0d1117;
+  --bg-secondary:  #161b22;
+  --bg-card:       #21262d;
+  --border:        rgba(240,246,252,0.1);
+  --text-primary:  #e6edf3;
+  --text-muted:    #8b949e;
+  --accent:        #ef4444;
+  --accent-glow:   rgba(239,68,68,0.25);
+  --accent-hover:  #dc2626;
+  --safe:          #22c55e;
+  --warn:          #f59e0b;
+  --info:          #3b82f6;
+  --nav-bg:        rgba(13,17,23,0.9);
+  --shadow:        0 8px 32px rgba(0,0,0,0.5);
+}
+:root[data-theme="light"] {
+  --bg-primary:    #f8fafc;
+  --bg-secondary:  #ffffff;
+  --bg-card:       #ffffff;
+  --border:        #e2e8f0;
+  --text-primary:  #1e293b;
+  --text-muted:    #64748b;
+  --accent:        #ef4444;
+  --accent-glow:   rgba(239,68,68,0.15);
+  --accent-hover:  #dc2626;
+  --safe:          #16a34a;
+  --warn:          #d97706;
+  --info:          #2563eb;
+  --nav-bg:        rgba(248,250,252,0.9);
+  --shadow:        0 4px 20px rgba(0,0,0,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+  overflow-x: hidden;
+}
+
+/* ── NAVBAR ─────────────────────────────────────────────────────────────── */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 1rem 2rem;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand {
+  font-size: 1.35rem; font-weight: 800;
+  color: var(--text-primary); text-decoration: none;
+  display: flex; align-items: center; gap: 0.5rem;
+  letter-spacing: -0.02em;
+}
+.nav-brand .brand-accent { color: var(--accent); }
+.theme-toggle {
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 50px;
+  padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem;
+  display: flex; align-items: center; gap: 0.4rem;
+  transition: all 0.2s; font-family: inherit;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── HERO ─────────────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6rem 2rem 4rem;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(239,68,68,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  color: var(--accent); border-radius: 99px;
+  padding: 0.35rem 1rem; font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  animation: fadeDown 0.6s ease both;
+}
+.hero-title {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 900; line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.25rem;
+  animation: fadeDown 0.7s 0.1s ease both;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-sub {
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  color: var(--text-muted); max-width: 580px; margin: 0 auto 3rem;
+  line-height: 1.7; font-weight: 400;
+  animation: fadeDown 0.7s 0.2s ease both;
+}
+
+/* ── AUTH BUTTONS ─────────────────────────────────────────────────────── */
+.auth-buttons {
+  display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 4rem;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+.btn-hero {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  padding: 1.1rem 2.5rem; border-radius: 14px;
+  font-size: 1.05rem; font-weight: 700; text-decoration: none;
+  transition: all 0.25s; letter-spacing: -0.01em;
+  border: 2px solid transparent;
+  min-width: 220px; justify-content: center;
+}
+.btn-hero-primary {
+  background: var(--accent); color: #fff;
+  box-shadow: 0 0 0 0 var(--accent-glow);
+}
+.btn-hero-primary:hover {
+  background: var(--accent-hover); color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+.btn-hero-secondary {
+  background: var(--bg-card); color: var(--text-primary);
+  border-color: var(--border);
+}
+.btn-hero-secondary:hover {
+  border-color: var(--accent); color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+/* ── STATS BAR ────────────────────────────────────────────────────────── */
+.stats-bar {
+  display: flex; gap: 0; flex-wrap: wrap; justify-content: center;
+  max-width: 700px; margin: 0 auto 5rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  animation: fadeUp 0.7s 0.4s ease both;
+  box-shadow: var(--shadow);
+}
+.stat-item {
+  flex: 1; min-width: 160px;
+  padding: 1.5rem 1rem; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num { font-size: 2rem; font-weight: 800; color: var(--text-primary); }
+.stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 0.2rem; }
+
+/* ── FEATURES ─────────────────────────────────────────────────────────── */
+.features {
+  padding: 5rem 2rem;
+  max-width: 1100px; margin: 0 auto;
+}
+.section-label {
+  font-size: 0.78rem; font-weight: 700; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.8rem;
+}
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800;
+  letter-spacing: -0.03em; margin-bottom: 0.75rem;
+}
+.section-sub {
+  color: var(--text-muted); font-size: 1rem; max-width: 500px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem; margin-top: 3rem;
+}
+.feature-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(239,68,68,0.3);
+  box-shadow: 0 12px 40px rgba(239,68,68,0.08);
+}
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 1.1rem;
+}
+.feature-icon.red   { background: rgba(239,68,68,0.12); }
+.feature-icon.blue  { background: rgba(59,130,246,0.12); }
+.feature-icon.green { background: rgba(34,197,94,0.12); }
+.feature-icon.gold  { background: rgba(245,158,11,0.12); }
+.feature-icon.purple{ background: rgba(168,85,247,0.12); }
+.feature-icon.cyan  { background: rgba(6,182,212,0.12); }
+.feature-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+.feature-desc  { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+
+/* ── FOOTER ───────────────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem; text-align: center;
+  color: var(--text-muted); font-size: 0.82rem;
+}
+footer a { color: var(--text-muted); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+/* ── ANIMATIONS ───────────────────────────────────────────────────────── */
+@keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:none} }
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────── */
+@media(max-width:600px) {
+  .auth-buttons { flex-direction: column; align-items: center; }
+  .btn-hero { min-width: 280px; }
+  .stat-item { min-width: 130px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="/" class="nav-brand">
+    <i class="fa-solid fa-shield-halved"></i>
+    Scam<span class="brand-accent">Shield</span> India
+  </a>
+  <button class="theme-toggle" onclick="toggleTheme()">
+    <i class="fa-solid fa-moon" id="theme-icon"></i>
+    <span id="theme-label">Dark</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="w-100">
+    <div class="hero-badge">
+      <i class="fa-solid fa-shield-halved"></i>
+      India's #1 Free Scam Protection Platform
+    </div>
+    <h1 class="hero-title">
+      Protect Yourself from<br><span class="accent">Online Fraud</span>
+    </h1>
+    <p class="hero-sub">
+      Check suspicious phone numbers, URLs and messages instantly. Report scammers. 
+      Help keep India safe from online fraud and cyber crime.
+    </p>
+
+    <!-- MAIN AUTH BUTTONS -->
+    <div class="auth-buttons">
+      <a href="/login" class="btn-hero btn-hero-primary">
+        <i class="fa-solid fa-user"></i>
+        User Login / Register
+      </a>
+      <a href="/admin/login" class="btn-hero btn-hero-secondary">
+        <i class="fa-solid fa-user-shield"></i>
+        Admin Login
+      </a>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num" id="s-checks">—</div>
+        <div class="stat-label">Checks Done</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="s-reports">—</div>
+        <div class="stat-label">Scams Reported</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="s-fraud">—</div>
+        <div class="stat-label">Confirmed Frauds</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="text-center mb-2">
+    <div class="section-label">What We Offer</div>
+    <h2 class="section-title">Powerful Tools to Stay Safe</h2>
+    <p class="section-sub mx-auto">Everything you need to identify and report online fraud in India.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon red"><i class="fa-solid fa-phone-volume"></i></div>
+      <div class="feature-title">Phone Number Checker</div>
+      <div class="feature-desc">Instantly check if a number has been reported for fraud by other users. See risk score and report count.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon blue"><i class="fa-solid fa-link"></i></div>
+      <div class="feature-title">URL / Website Scanner</div>
+      <div class="feature-desc">Analyze suspicious links for phishing patterns, unsafe domains, and malicious keywords.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon green"><i class="fa-solid fa-message"></i></div>
+      <div class="feature-title">Scam Message Detector</div>
+      <div class="feature-desc">Paste any WhatsApp or SMS message. Our AI engine detects scam keywords and gives a risk rating.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon gold"><i class="fa-solid fa-flag"></i></div>
+      <div class="feature-title">Report Fraud Numbers</div>
+      <div class="feature-desc">Submit fraud reports with details. Multiple reports on same number increase its risk score automatically.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon purple"><i class="fa-solid fa-chart-bar"></i></div>
+      <div class="feature-title">Admin Analytics</div>
+      <div class="feature-desc">Full admin dashboard with charts, user management, report verification and CSV export.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon cyan"><i class="fa-solid fa-history"></i></div>
+      <div class="feature-title">Your Check History</div>
+      <div class="feature-desc">Every search you do is logged. Review your history anytime in your personal dashboard.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>
+    ScamShield India &nbsp;|&nbsp; Built to protect &nbsp;|&nbsp;
+    Cyber Crime Helpline: <a href="tel:1930">1930</a> &nbsp;|&nbsp;
+    <a href="https://cybercrime.gov.in" target="_blank">cybercrime.gov.in</a>
+  </p>
+  <p style="margin-top:0.4rem; font-size:0.75rem;">
+    This tool is for awareness only. Always verify with official sources.
+  </p>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- SCAMBOT CHATBOT -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<style>
+  /* ── CHATBOT STYLES ─────────────────────────────────────────────── */
+  #scambot-fab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(231,76,60,.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; transition: transform .3s, box-shadow .3s;
+    animation: fabPulse 2.5s infinite;
+  }
+  @keyframes fabPulse {
+    0%,100%{box-shadow:0 4px 20px rgba(231,76,60,.55);}
+    50%{box-shadow:0 4px 32px rgba(231,76,60,.9);}
+  }
+  #scambot-fab:hover { transform: scale(1.12); }
+
+  #scambot-window {
+    position: fixed; bottom: 100px; right: 28px; z-index: 9998;
+    width: 340px; max-height: 580px;
+    background: #1a1a2e; border-radius: 18px;
+    box-shadow: 0 12px 48px rgba(0,0,0,.6);
+    display: flex; flex-direction: column;
+    overflow: hidden; transition: all .35s cubic-bezier(.4,0,.2,1);
+    transform: scale(0) translateY(40px); transform-origin: bottom right;
+    opacity: 0; pointer-events: none;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  #scambot-window.open {
+    transform: scale(1) translateY(0); opacity: 1; pointer-events: all;
+  }
+
+  /* Header */
+  .sb-header {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .sb-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; border: 2px solid rgba(255,255,255,.4);
+  }
+  .sb-header-info { flex: 1; }
+  .sb-header-info .sb-name { color:#fff; font-weight:700; font-size:.95rem; }
+  .sb-header-info .sb-status {
+    color: rgba(255,255,255,.8); font-size:.72rem;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .sb-status-dot {
+    width: 7px; height: 7px; background: #2ecc71;
+    border-radius: 50%; animation: blink 1.4s infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  /* Language switcher */
+  .sb-lang-bar {
+    background: #16213e; padding: 6px 12px;
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .sb-lang-bar span { color: rgba(255,255,255,.5); font-size:.7rem; }
+  .sb-lang-btn {
+    padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,.15);
+    background: transparent; color: rgba(255,255,255,.6);
+    font-size: .7rem; cursor: pointer; transition: all .2s;
+  }
+  .sb-lang-btn.active {
+    background: #e74c3c; border-color: #e74c3c; color: #fff; font-weight: 600;
+  }
+  .sb-lang-btn:hover:not(.active) { border-color: #e74c3c; color: #e74c3c; }
+
+  /* Messages area */
+  .sb-messages {
+    flex: 1; overflow-y: auto; padding: 14px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    scrollbar-width: thin; scrollbar-color: #e74c3c #16213e;
+  }
+  .sb-messages::-webkit-scrollbar { width: 4px; }
+  .sb-messages::-webkit-scrollbar-track { background: #16213e; }
+  .sb-messages::-webkit-scrollbar-thumb { background: #e74c3c; border-radius: 2px; }
+
+  .sb-msg {
+    max-width: 88%; padding: 10px 14px; border-radius: 14px;
+    font-size: .82rem; line-height: 1.5; animation: msgIn .3s ease;
+  }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:none;} }
+  .sb-msg.bot {
+    background: #16213e; color: #e2e2f0; border-bottom-left-radius: 4px;
+    align-self: flex-start; border: 1px solid rgba(255,255,255,.07);
+  }
+  .sb-msg.user {
+    background: linear-gradient(135deg,#e74c3c,#c0392b);
+    color: #fff; border-bottom-right-radius: 4px; align-self: flex-end;
+  }
+  .sb-msg.bot strong { color: #e74c3c; }
+  .sb-msg.bot ul { margin: 6px 0 0 14px; padding: 0; }
+  .sb-msg.bot ul li { margin-bottom: 4px; }
+
+  /* Quick reply chips */
+  .sb-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 12px 12px; flex-shrink: 0; }
+  .sb-chip {
+    padding: 7px 13px; border-radius: 20px;
+    border: 1.5px solid rgba(231,76,60,.5);
+    background: rgba(231,76,60,.08);
+    color: #ff8080; font-size: .75rem; cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+  }
+  .sb-chip:hover { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+
+  /* Input bar */
+  .sb-input-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: #16213e;
+    border-top: 1px solid rgba(255,255,255,.07); flex-shrink: 0;
+  }
+  #sb-input {
+    flex: 1; background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 20px;
+    padding: 8px 14px; color: #e2e2f0; font-size: .8rem; outline: none;
+    transition: border-color .2s;
+  }
+  #sb-input::placeholder { color: rgba(255,255,255,.3); }
+  #sb-input:focus { border-color: #e74c3c; }
+  #sb-send {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #e74c3c; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; transition: background .2s;
+  }
+  #sb-send:hover { background: #c0392b; }
+
+  /* Typing indicator */
+  .sb-typing { display: flex; gap: 4px; padding: 10px 14px; align-self: flex-start; }
+  .sb-typing span {
+    width: 7px; height: 7px; background: #e74c3c; border-radius: 50%;
+    animation: typeDot .9s infinite;
+  }
+  .sb-typing span:nth-child(2) { animation-delay:.15s; }
+  .sb-typing span:nth-child(3) { animation-delay:.3s; }
+  @keyframes typeDot { 0%,80%,100%{transform:scale(.6);opacity:.4;} 40%{transform:scale(1);opacity:1;} }
+</style>
+
+<!-- Chatbot Toggle Button -->
+<button id="scambot-fab" onclick="toggleScamBot()" title="ScamBot - Ask me anything">🛡️</button>
+
+<!-- Chatbot Window -->
+<div id="scambot-window">
+  <!-- Header -->
+  <div class="sb-header">
+    <div class="sb-avatar">🛡️</div>
+    <div class="sb-header-info">
+      <div class="sb-name">ScamBot</div>
+      <div class="sb-status">
+        <div class="sb-status-dot"></div>
+        <span id="sb-status-text">Online — Ask me anything</span>
+      </div>
+    </div>
+    <button onclick="toggleScamBot()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:18px;cursor:pointer;">✕</button>
+  </div>
+
+  <!-- Language Bar -->
+  <div class="sb-lang-bar">
+    <span>🌐</span>
+    <button class="sb-lang-btn active" onclick="setLang('en')" id="lang-en">English</button>
+    <button class="sb-lang-btn" onclick="setLang('hi')" id="lang-hi">हिंदी</button>
+    <button class="sb-lang-btn" onclick="setLang('mr')" id="lang-mr">मराठी</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="sb-messages" id="sb-messages"></div>
+
+  <!-- Quick Chips -->
+  <div class="sb-chips" id="sb-chips"></div>
+
+  <!-- Input -->
+  <div class="sb-input-bar">
+    <input type="text" id="sb-input" placeholder="Message likhein..." onkeydown="if(event.key==='Enter')sbSend()">
+    <button id="sb-send" onclick="sbSend()">➤</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// SCAMBOT LOGIC
+// ══════════════════════════════════════════════════════════════
+let sbLang = 'en';
+let sbOpen = false;
+let sbGreeted = false;
+
+// ── Content Database ───────────────────────────────────────────
+const SB_DATA = {
+  en: {
+    statusText: 'Online — Ask me anything',
+    placeholder: 'Type your message...',
+    greeting: '👋 Namaste! I\'m <strong>ScamBot</strong>.<br>I will help you learn about common scams in India. What would you like to know?',
+    chips: ['OTP Scam', 'KYC Fraud', 'Report Karna', 'Safe Tips', 'Back 🔙'],
+    otp: `<strong>🔴 OTP Scam — What is it?</strong><br><br>
+Fraudsters call pretending to be <strong>bank officials, TRAI, or police</strong> and ask for your OTP.<br><br>
+<strong>Common tricks:</strong>
+<ul>
+  <li>📱 "Your SIM will be deactivated, share OTP"</li>
+  <li>💳 "Your KYC is pending, verify with OTP"</li>
+  <li>🎁 "You won a prize! Confirm with OTP"</li>
+  <li>🏦 "Bank is blocking your account, share OTP to unblock"</li>
+</ul>
+<strong>⚠️ Remember:</strong> No bank or government agency EVER asks for OTP on call!`,
+    kyc: `<strong>🟡 KYC Fraud — How it works?</strong><br><br>
+Scammers send <strong>fake SMS / WhatsApp</strong> saying your bank account or wallet (PhonePe/Paytm) will be blocked if KYC is not updated.<br><br>
+<strong>They then:</strong>
+<ul>
+  <li>🔗 Send fake bank/app link</li>
+  <li>📋 Steal your Aadhaar, PAN details</li>
+  <li>💸 Empty your bank account</li>
+  <li>📲 Ask you to install AnyDesk / TeamViewer</li>
+</ul>
+<strong>✅ Rule:</strong> Always update KYC by visiting official bank branch only!`,
+    report: `<strong>📢 How to Report a Scam?</strong><br><br>
+If you have been scammed or received a suspicious call:<br><br>
+<ul>
+  <li>☎️ <strong>Call 1930</strong> — National Cyber Crime Helpline</li>
+  <li>🌐 <strong>cybercrime.gov.in</strong> — File online complaint</li>
+  <li>📱 Report the number on <strong>Sanchar Saathi</strong> app</li>
+  <li>🏦 Call your <strong>bank immediately</strong> to freeze account</li>
+  <li>📝 Also report here on <strong>ScamShield</strong> to warn others!</li>
+</ul>
+<strong>⏰ Act fast!</strong> Report within 1 hour for best chances of money recovery.`,
+    tips: `<strong>🟢 Safe Tips — Stay Protected!</strong><br><br>
+<ul>
+  <li>🚫 Never share OTP, PIN, CVV with anyone</li>
+  <li>🔗 Don't click links from unknown SMS/WhatsApp</li>
+  <li>📲 Don't install AnyDesk/TeamViewer if asked by unknown person</li>
+  <li>✅ Always verify caller identity independently</li>
+  <li>💡 If too good to be true — it's a SCAM</li>
+  <li>🔐 Use ScamShield to check suspicious numbers & URLs</li>
+  <li>👨‍👩‍👧 Educate elderly family members about scams</li>
+</ul>`
+  },
+  hi: {
+    statusText: 'ऑनलाइन — कुछ भी पूछें',
+    placeholder: 'संदेश लिखें...',
+    greeting: '👋 नमस्ते! मैं <strong>ScamBot</strong> हूँ।<br>मैं आपको भारत के आम घोटालों के बारे में बताऊँगा। आप क्या जानना चाहते हैं?',
+    chips: ['OTP स्कैम', 'KYC फ्रॉड', 'रिपोर्ट करना', 'सुरक्षा टिप्स', 'वापस 🔙'],
+    otp: `<strong>🔴 OTP स्कैम — क्या होता है?</strong><br><br>
+ठग <strong>बैंक अधिकारी, TRAI या पुलिस</strong> बनकर फोन करते हैं और आपका OTP माँगते हैं।<br><br>
+<strong>आम तरीके:</strong>
+<ul>
+  <li>📱 "आपका SIM बंद होगा, OTP बताइए"</li>
+  <li>💳 "KYC अधूरी है, OTP से वेरीफाई करें"</li>
+  <li>🎁 "आपने इनाम जीता! OTP से कन्फर्म करें"</li>
+  <li>🏦 "बैंक खाता बंद हो रहा है, OTP दें"</li>
+</ul>
+<strong>⚠️ याद रखें:</strong> कोई भी बैंक या सरकारी संस्था फोन पर OTP कभी नहीं माँगती!`,
+    kyc: `<strong>🟡 KYC फ्रॉड — कैसे होता है?</strong><br><br>
+ठग <strong>नकली SMS / WhatsApp</strong> भेजते हैं कि KYC अपडेट नहीं हुई तो खाता बंद हो जाएगा।<br><br>
+<strong>वे फिर:</strong>
+<ul>
+  <li>🔗 नकली बैंक/ऐप का लिंक भेजते हैं</li>
+  <li>📋 आधार, PAN की जानकारी चुरा लेते हैं</li>
+  <li>💸 बैंक खाता खाली कर देते हैं</li>
+  <li>📲 AnyDesk / TeamViewer इंस्टॉल करवाते हैं</li>
+</ul>
+<strong>✅ नियम:</strong> KYC हमेशा बैंक शाखा में जाकर ही करें!`,
+    report: `<strong>📢 शिकायत कैसे करें?</strong><br><br>
+अगर आपके साथ धोखाधड़ी हुई या संदिग्ध कॉल आई:<br><br>
+<ul>
+  <li>☎️ <strong>1930 पर कॉल करें</strong> — राष्ट्रीय साइबर अपराध हेल्पलाइन</li>
+  <li>🌐 <strong>cybercrime.gov.in</strong> — ऑनलाइन शिकायत दर्ज करें</li>
+  <li>📱 <strong>Sanchar Saathi</strong> ऐप पर नंबर रिपोर्ट करें</li>
+  <li>🏦 तुरंत अपने <strong>बैंक को कॉल करें</strong></li>
+  <li>📝 <strong>ScamShield</strong> पर भी रिपोर्ट करें — दूसरों को बचाएं!</li>
+</ul>
+<strong>⏰ जल्दी करें!</strong> 1 घंटे के भीतर रिपोर्ट करने पर पैसे वापस आने की संभावना अधिक होती है।`,
+    tips: `<strong>🟢 सुरक्षा टिप्स — सुरक्षित रहें!</strong><br><br>
+<ul>
+  <li>🚫 OTP, PIN, CVV किसी को न बताएं</li>
+  <li>🔗 अनजान SMS/WhatsApp के लिंक पर क्लिक न करें</li>
+  <li>📲 अनजान व्यक्ति के कहने पर AnyDesk न डालें</li>
+  <li>✅ फोन पर कॉलर की पहचान खुद वेरीफाई करें</li>
+  <li>💡 बहुत अच्छा लगे तो समझो — घोटाला है!</li>
+  <li>🔐 ScamShield से संदिग्ध नंबर और URL चेक करें</li>
+  <li>👨‍👩‍👧 घर के बुजुर्गों को स्कैम के बारे में बताएं</li>
+</ul>`
+  },
+  mr: {
+    statusText: 'ऑनलाइन — काहीही विचारा',
+    placeholder: 'संदेश लिहा...',
+    greeting: '👋 नमस्कार! मी <strong>ScamBot</strong> आहे।<br>मी तुम्हाला भारतातील सामान्य फसवणुकींबद्दल सांगेन. तुम्हाला काय जाणून घ्यायचे आहे?',
+    chips: ['OTP स्कॅम', 'KYC फसवणूक', 'तक्रार करा', 'सुरक्षा टिप्स', 'मागे 🔙'],
+    otp: `<strong>🔴 OTP स्कॅम — काय आहे?</strong><br><br>
+फसवणूक करणारे <strong>बँक अधिकारी, TRAI किंवा पोलीस</strong> असल्याचे भासवून फोन करतात आणि OTP मागतात.<br><br>
+<strong>सामान्य युक्त्या:</strong>
+<ul>
+  <li>📱 "तुमचे SIM बंद होईल, OTP सांगा"</li>
+  <li>💳 "KYC अपूर्ण आहे, OTP ने verify करा"</li>
+  <li>🎁 "तुम्ही बक्षीस जिंकले! OTP ने confirm करा"</li>
+  <li>🏦 "बँक खाते बंद होत आहे, OTP द्या"</li>
+</ul>
+<strong>⚠️ लक्षात ठेवा:</strong> कोणतीही बँक किंवा सरकारी संस्था फोनवर OTP कधीही मागत नाही!`,
+    kyc: `<strong>🟡 KYC फसवणूक — कसे होते?</strong><br><br>
+फसवणूक करणारे <strong>खोटे SMS / WhatsApp</strong> पाठवतात की KYC अपडेट केली नाही तर खाते बंद होईल.<br><br>
+<strong>ते मग:</strong>
+<ul>
+  <li>🔗 खोट्या बँक/अॅपची लिंक पाठवतात</li>
+  <li>📋 आधार, PAN माहिती चोरतात</li>
+  <li>💸 बँक खाते रिकामे करतात</li>
+  <li>📲 AnyDesk / TeamViewer install करायला सांगतात</li>
+</ul>
+<strong>✅ नियम:</strong> KYC नेहमी बँक शाखेत जाऊनच करा!`,
+    report: `<strong>📢 तक्रार कशी करावी?</strong><br><br>
+जर तुमची फसवणूक झाली किंवा संशयास्पद कॉल आला:<br><br>
+<ul>
+  <li>☎️ <strong>1930 वर कॉल करा</strong> — राष्ट्रीय सायबर गुन्हे हेल्पलाइन</li>
+  <li>🌐 <strong>cybercrime.gov.in</strong> — ऑनलाइन तक्रार नोंदवा</li>
+  <li>📱 <strong>Sanchar Saathi</strong> अॅपवर नंबर रिपोर्ट करा</li>
+  <li>🏦 ताबडतोब <strong>बँकेला कॉल करा</strong></li>
+  <li>📝 <strong>ScamShield</strong> वर पण रिपोर्ट करा — इतरांना वाचवा!</li>
+</ul>
+<strong>⏰ लवकर करा!</strong> 1 तासाच्या आत तक्रार केल्यास पैसे परत येण्याची शक्यता जास्त असते.`,
+    tips: `<strong>🟢 सुरक्षा टिप्स — सुरक्षित राहा!</strong><br><br>
+<ul>
+  <li>🚫 OTP, PIN, CVV कोणालाही सांगू नका</li>
+  <li>🔗 अनोळखी SMS/WhatsApp च्या लिंकवर क्लिक करू नका</li>
+  <li>📲 अनोळखी व्यक्तीच्या सांगण्यावरून AnyDesk install करू नका</li>
+  <li>✅ फोनवर कॉलरची ओळख स्वतः verify करा</li>
+  <li>💡 खूप चांगले वाटले तर समजा — फसवणूक आहे!</li>
+  <li>🔐 ScamShield ने संशयास्पद नंबर आणि URL तपासा</li>
+  <li>👨‍👩‍👧 घरातील ज्येष्ठांना स्कॅमबद्दल सांगा</li>
+</ul>`
+  }
+};
+
+function toggleScamBot() {
+  sbOpen = !sbOpen;
+  const win = document.getElementById('scambot-window');
+  win.classList.toggle('open', sbOpen);
+  if (sbOpen && !sbGreeted) {
+    sbGreeted = true;
+    setTimeout(() => {
+      showTyping(() => {
+        addBotMsg(SB_DATA[sbLang].greeting);
+        renderChips();
+      });
+    }, 400);
+  }
+}
+
+function setLang(lang) {
+  sbLang = lang;
+  ['en','hi','mr'].forEach(l => {
+    document.getElementById('lang-'+l).classList.toggle('active', l === lang);
+  });
+  document.getElementById('sb-input').placeholder = SB_DATA[lang].placeholder;
+  document.getElementById('sb-status-text').textContent = SB_DATA[lang].statusText;
+  // Re-render chips in new language
+  renderChips();
+  // Show lang-change confirmation
+  const msgs = { en: '✅ Switched to English!', hi: '✅ हिंदी में बदल दिया!', mr: '✅ मराठीत बदलले!' };
+  addBotMsg(msgs[lang]);
+}
+
+function renderChips() {
+  const chips = SB_DATA[sbLang].chips;
+  const container = document.getElementById('sb-chips');
+  container.innerHTML = chips.map(c =>
+    `<button class="sb-chip" onclick="sbChipClick('${c}')">${c}</button>`
+  ).join('');
+}
+
+function sbChipClick(chip) {
+  const d = SB_DATA[sbLang];
+  // Add user message bubble
+  addUserMsg(chip);
+
+  const chipMap = {
+    // EN
+    'OTP Scam': 'otp', 'KYC Fraud': 'kyc', 'Report Karna': 'report', 'Safe Tips': 'tips', 'Back 🔙': 'back',
+    // HI
+    'OTP स्कैम': 'otp', 'KYC फ्रॉड': 'kyc', 'रिपोर्ट करना': 'report', 'सुरक्षा टिप्स': 'tips', 'वापस 🔙': 'back',
+    // MR
+    'OTP स्कॅम': 'otp', 'KYC फसवणूक': 'kyc', 'तक्रार करा': 'report', 'सुरक्षा टिप्स': 'tips', 'मागे 🔙': 'back',
+  };
+
+  const key = chipMap[chip];
+  if (!key) return;
+
+  if (key === 'back') {
+    showTyping(() => {
+      addBotMsg(d.greeting);
+      renderChips();
+    });
+    return;
+  }
+
+  showTyping(() => {
+    addBotMsg(d[key]);
+    // After content, show back chip only
+    const container = document.getElementById('sb-chips');
+    const backChip = d.chips[d.chips.length - 1];
+    container.innerHTML = `<button class="sb-chip" onclick="sbChipClick('${backChip}')">${backChip}</button>`;
+  });
+}
+
+function addBotMsg(html) {
+  const div = document.createElement('div');
+  div.className = 'sb-msg bot';
+  div.innerHTML = html;
+  document.getElementById('sb-messages').appendChild(div);
+  scrollBottom();
+}
+
+function addUserMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'sb-msg user';
+  div.textContent = text;
+  document.getElementById('sb-messages').appendChild(div);
+  scrollBottom();
+}
+
+function showTyping(cb) {
+  const typing = document.createElement('div');
+  typing.className = 'sb-typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  const msgs = document.getElementById('sb-messages');
+  msgs.appendChild(typing);
+  scrollBottom();
+  setTimeout(() => {
+    msgs.removeChild(typing);
+    cb();
+  }, 900);
+}
+
+function sbSend() {
+  const input = document.getElementById('sb-input');
+  const text = input.value.trim();
+  if (!text) return;
+  addUserMsg(text);
+  input.value = '';
+  const lower = text.toLowerCase();
+
+  // Simple keyword matching
+  const d = SB_DATA[sbLang];
+  let response = null;
+  if (lower.includes('otp')) response = d.otp;
+  else if (lower.includes('kyc')) response = d.kyc;
+  else if (lower.includes('report') || lower.includes('तक्रार') || lower.includes('रिपोर्ट')) response = d.report;
+  else if (lower.includes('tip') || lower.includes('safe') || lower.includes('सुरक्षा')) response = d.tips;
+
+  showTyping(() => {
+    if (response) {
+      addBotMsg(response);
+      const container = document.getElementById('sb-chips');
+      const backChip = d.chips[d.chips.length - 1];
+      container.innerHTML = `<button class="sb-chip" onclick="sbChipClick('${backChip}')">${backChip}</button>`;
+    } else {
+      const fallbacks = {
+        en: '🤔 I didn\'t understand that. Please choose one of the options below 👇',
+        hi: '🤔 मैं समझ नहीं पाया। कृपया नीचे से एक विकल्प चुनें 👇',
+        mr: '🤔 मला समजले नाही. कृपया खालील पर्यायांपैकी एक निवडा 👇'
+      };
+      addBotMsg(fallbacks[sbLang]);
+      renderChips();
+    }
+  });
+}
+
+function scrollBottom() {
+  const msgs = document.getElementById('sb-messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
+
+<script>
+// ── THEME ──────────────────────────────────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('scamshield_theme', newTheme);
+  updateThemeBtn(newTheme);
+}
+function updateThemeBtn(theme) {
+  const icon  = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if (theme === 'dark') {
+    icon.className  = 'fa-solid fa-moon';
+    label.textContent = 'Dark';
+  } else {
+    icon.className  = 'fa-solid fa-sun';
+    label.textContent = 'Light';
+  }
+}
+(function initTheme() {
+  const saved = localStorage.getItem('scamshield_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeBtn(saved);
+})();
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function animateNum(id, end) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let n = 0;
+  const step = Math.max(1, Math.ceil(end / 60));
+  const timer = setInterval(() => {
+    n = Math.min(n + step, end);
+    el.textContent = n.toLocaleString('en-IN');
+    if (n >= end) clearInterval(timer);
+  }, 25);
+}
+// Load live stats from public endpoint (no login required)
+fetch('/api/public-stats').then(r => r.json()).then(d => {
+  animateNum('s-checks',  d.total_checks    || 0);
+  animateNum('s-reports', d.total_reports   || 0);
+  animateNum('s-fraud',   d.confirmed_fraud || 0);
+}).catch(() => {
+  // If DB is unreachable show zeros instead of fake numbers
+  animateNum('s-checks',  0);
+  animateNum('s-reports', 0);
+  animateNum('s-fraud',   0);
+});
+</script>
+</body>
+</html>

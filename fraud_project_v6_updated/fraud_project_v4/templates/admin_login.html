@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Login — ScamShield India</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root[data-theme="dark"] {
+  --bg-primary:#0d1117; --bg-card:#21262d; --border:rgba(240,246,252,0.1);
+  --text-primary:#e6edf3; --text-muted:#8b949e;
+  --accent:#3b82f6; --accent-hover:#2563eb; --accent-glow:rgba(59,130,246,0.25);
+  --input-bg:#161b22;
+}
+:root[data-theme="light"] {
+  --bg-primary:#f1f5f9; --bg-card:#ffffff; --border:#e2e8f0;
+  --text-primary:#1e293b; --text-muted:#64748b;
+  --accent:#3b82f6; --accent-hover:#2563eb; --accent-glow:rgba(59,130,246,0.15);
+  --input-bg:#f8fafc;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif; background: var(--bg-primary);
+  color: var(--text-primary); min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1rem; transition: background 0.3s, color 0.3s;
+}
+.auth-wrapper { width: 100%; max-width: 420px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+  margin-bottom: 1.5rem; transition: color 0.2s;
+}
+.back-link:hover { color: var(--accent); }
+.auth-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.admin-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3);
+  color: #60a5fa; border-radius: 99px; padding: 0.3rem 0.9rem;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; margin-bottom: 1rem;
+}
+.auth-logo {
+  font-size: 1.5rem; font-weight: 800;
+  letter-spacing: -0.02em; margin-bottom: 0.3rem;
+}
+.auth-logo .accent { color: var(--accent); }
+.auth-tagline { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 2rem; }
+.form-label {
+  font-size: 0.78rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); margin-bottom: 0.4rem;
+}
+.form-control {
+  width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.75rem 1rem;
+  color: var(--text-primary); font-family: 'Inter', sans-serif;
+  font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.form-control::placeholder { color: var(--text-muted); }
+.input-group-text {
+  background: var(--input-bg); border: 1px solid var(--border);
+  color: var(--text-muted); border-right: none;
+  border-radius: 10px 0 0 10px; padding: 0.75rem 0.9rem;
+}
+.input-group .form-control { border-left: none; border-radius: 0 10px 10px 0; }
+.btn-admin-login {
+  width: 100%; background: var(--accent); color: #fff;
+  border: none; border-radius: 10px; padding: 0.85rem;
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-admin-login:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 20px var(--accent-glow);
+  transform: translateY(-1px);
+}
+.alert-error {
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  color: #f87171; border-radius: 10px; padding: 0.7rem 1rem;
+  font-size: 0.88rem; margin-bottom: 1.25rem;
+}
+.user-link { text-align:center; color:var(--text-muted); font-size:0.85rem; margin-top:1.2rem; }
+.user-link a { color:var(--accent); text-decoration:none; font-weight:600; }
+.user-link a:hover { text-decoration:underline; }
+.security-note {
+  margin-top: 1.5rem; padding: 0.75rem;
+  background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 10px; font-size: 0.78rem; color: var(--text-muted);
+  display: flex; align-items: flex-start; gap: 0.5rem;
+}
+.theme-toggle-corner {
+  position: fixed; top: 1rem; right: 1rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 50px;
+  padding: 0.4rem 0.9rem; cursor: pointer; font-size: 0.82rem;
+  display: flex; align-items: center; gap: 0.4rem;
+  font-family: 'Inter', sans-serif; transition: all 0.2s;
+}
+.theme-toggle-corner:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<button class="theme-toggle-corner" onclick="toggleTheme()">
+  <i class="fa-solid fa-moon" id="theme-icon"></i>
+  <span id="theme-label">Dark</span>
+</button>
+
+<div class="auth-wrapper">
+  <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+  <div class="auth-card">
+    <div class="admin-badge"><i class="fa-solid fa-user-shield"></i> Admin Panel</div>
+    <div class="auth-logo">
+      <i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i>
+      Scam<span class="accent">Shield</span>
+    </div>
+    <p class="auth-tagline">Admin access only. Unauthorized entry is prohibited.</p>
+
+    {% if error %}
+    <div class="alert-error"><i class="fa-solid fa-circle-exclamation me-2"></i>{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/login">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-user-shield"></i></span>
+          <input type="text" name="username" class="form-control" placeholder="Admin username" required autocomplete="username"/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+          <input type="password" name="password" id="pass-field" class="form-control" placeholder="Admin password" required/>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end mb-3">
+        <label style="font-size:0.82rem; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:0.3rem;">
+          <input type="checkbox" onchange="document.getElementById('pass-field').type = this.checked ? 'text' : 'password'"> Show password
+        </label>
+      </div>
+      <button type="submit" class="btn-admin-login">
+        <i class="fa-solid fa-shield-halved me-2"></i>Admin Login
+      </button>
+    </form>
+
+    <div class="security-note">
+      <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b; margin-top:1px; flex-shrink:0;"></i>
+      This is a restricted area. All login attempts are logged and monitored.
+    </div>
+
+    <div class="user-link">
+      Not an admin? <a href="/login">User Login</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('scamshield_theme', newTheme);
+  updateThemeBtn(newTheme);
+}
+function updateThemeBtn(theme) {
+  document.getElementById('theme-icon').className = theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  document.getElementById('theme-label').textContent = theme === 'dark' ? 'Dark' : 'Light';
+}
+(function() {
+  const t = localStorage.getItem('scamshield_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  updateThemeBtn(t);
+})();
+</script>
+</body>
+</html>

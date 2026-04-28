@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Register — ScamShield India</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root[data-theme="dark"] {
+  --bg-primary:#0d1117; --bg-secondary:#161b22; --bg-card:#21262d;
+  --border:rgba(240,246,252,0.1); --text-primary:#e6edf3; --text-muted:#8b949e;
+  --accent:#ef4444; --accent-hover:#dc2626; --accent-glow:rgba(239,68,68,0.25);
+  --input-bg:#161b22;
+}
+:root[data-theme="light"] {
+  --bg-primary:#f1f5f9; --bg-secondary:#ffffff; --bg-card:#ffffff;
+  --border:#e2e8f0; --text-primary:#1e293b; --text-muted:#64748b;
+  --accent:#ef4444; --accent-hover:#dc2626; --accent-glow:rgba(239,68,68,0.15);
+  --input-bg:#f8fafc;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1rem;
+  transition: background 0.3s, color 0.3s;
+}
+.auth-wrapper { width: 100%; max-width: 460px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+  margin-bottom: 1.5rem; transition: color 0.2s;
+}
+.back-link:hover { color: var(--accent); }
+.auth-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.auth-logo {
+  text-align: center; font-size: 1.5rem; font-weight: 800;
+  letter-spacing: -0.02em; margin-bottom: 0.3rem;
+}
+.auth-logo .accent { color: var(--accent); }
+.auth-tagline { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 2rem; }
+.form-label {
+  font-size: 0.78rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); margin-bottom: 0.4rem;
+}
+.form-control {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: 10px !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.95rem; font-family: 'Inter', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+.form-control:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+}
+.form-control::placeholder { color: var(--text-muted) !important; }
+.input-group-text {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-muted) !important;
+  border-right: none !important;
+  border-radius: 10px 0 0 10px !important;
+}
+.input-group .form-control { border-left: none !important; border-radius: 0 10px 10px 0 !important; }
+.btn-primary-auth {
+  width: 100%; background: var(--accent); color: #fff;
+  border: none; border-radius: 10px;
+  padding: 0.85rem; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-primary-auth:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 20px var(--accent-glow);
+  transform: translateY(-1px);
+}
+.auth-divider { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 1.25rem; }
+.auth-divider a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.auth-divider a:hover { text-decoration: underline; }
+.alert-error {
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  color: #f87171; border-radius: 10px; padding: 0.7rem 1rem;
+  font-size: 0.88rem; margin-bottom: 1.25rem;
+}
+.strength-bar { height: 4px; border-radius: 99px; background: var(--border); margin-top: 6px; overflow: hidden; }
+.strength-fill { height: 100%; border-radius: 99px; transition: width 0.3s, background 0.3s; width: 0%; }
+.strength-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+.theme-toggle-corner {
+  position: fixed; top: 1rem; right: 1rem;
+  background: var(--bg-card); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 50px;
+  padding: 0.4rem 0.9rem; cursor: pointer; font-size: 0.82rem;
+  display: flex; align-items: center; gap: 0.4rem;
+  font-family: 'Inter', sans-serif; transition: all 0.2s;
+}
+.theme-toggle-corner:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<button class="theme-toggle-corner" onclick="toggleTheme()">
+  <i class="fa-solid fa-moon" id="theme-icon"></i>
+  <span id="theme-label">Dark</span>
+</button>
+
+<div class="auth-wrapper">
+  <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i>
+      Scam<span class="accent">Shield</span>
+    </div>
+    <p class="auth-tagline">Create your free account</p>
+
+    {% if error %}
+    <div class="alert-error"><i class="fa-solid fa-circle-exclamation me-2"></i>{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/register">
+      <div class="mb-3">
+        <label class="form-label">Full Name <span style="color:var(--accent)">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+          <input type="text" name="full_name" class="form-control" placeholder="Your full name" required minlength="2"/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email Address <span style="color:var(--accent)">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+          <input type="email" name="email" class="form-control" placeholder="you@email.com" required/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Phone Number <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
+          <input type="tel" name="phone" class="form-control" placeholder="10-digit mobile number"/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password <span style="color:var(--accent)">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+          <input type="password" name="password" id="pass-field" class="form-control" placeholder="Min 6 characters" required minlength="6" oninput="checkStrength(this.value)"/>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        <div class="strength-label" id="strength-label"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Confirm Password <span style="color:var(--accent)">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+          <input type="password" name="confirm_password" id="confirm-field" class="form-control" placeholder="Repeat password" required/>
+        </div>
+      </div>
+      <div class="d-flex align-items-center justify-content-end mb-3">
+        <label style="font-size:0.82rem; color:var(--text-muted); cursor:pointer; display:flex; align-items:center; gap:0.3rem;">
+          <input type="checkbox" onchange="togglePass()"> Show passwords
+        </label>
+      </div>
+      <button type="submit" class="btn-primary-auth">
+        <i class="fa-solid fa-user-plus me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="auth-divider mt-3">
+      Already have an account? <a href="/login">Login here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePass() {
+  const t = document.getElementById('pass-field').type === 'password' ? 'text' : 'password';
+  document.getElementById('pass-field').type = t;
+  document.getElementById('confirm-field').type = t;
+}
+function checkStrength(pw) {
+  const fill  = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { pct:'20%', color:'#ef4444', text:'Very Weak' },
+    { pct:'40%', color:'#f97316', text:'Weak' },
+    { pct:'60%', color:'#f59e0b', text:'Fair' },
+    { pct:'80%', color:'#84cc16', text:'Good' },
+    { pct:'100%', color:'#22c55e', text:'Strong' },
+  ];
+  const l = levels[score - 1] || { pct:'0%', color:'transparent', text:'' };
+  fill.style.width      = l.pct;
+  fill.style.background = l.color;
+  label.textContent     = l.text;
+  label.style.color     = l.color;
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('scamshield_theme', newTheme);
+  updateThemeBtn(newTheme);
+}
+function updateThemeBtn(theme) {
+  document.getElementById('theme-icon').className = theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  document.getElementById('theme-label').textContent = theme === 'dark' ? 'Dark' : 'Light';
+}
+(function() {
+  const t = localStorage.getItem('scamshield_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  updateThemeBtn(t);
+})();
+</script>
+</body>
+</html>

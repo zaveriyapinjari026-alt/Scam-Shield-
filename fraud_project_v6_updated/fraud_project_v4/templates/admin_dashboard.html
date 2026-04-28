@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Dashboard — ScamShield India</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root[data-theme="dark"] {
+  --bg-primary:#0d1117; --bg-secondary:#161b22; --bg-card:#21262d;
+  --border:rgba(240,246,252,0.1); --text-primary:#e6edf3; --text-muted:#8b949e;
+  --accent:#3b82f6; --accent-hover:#2563eb; --accent-glow:rgba(59,130,246,0.25);
+  --danger:#ef4444; --safe:#22c55e; --warn:#f59e0b;
+  --sidebar-bg:#161b22; --input-bg:#0d1117;
+  --nav-bg:rgba(22,27,34,0.95);
+}
+:root[data-theme="light"] {
+  --bg-primary:#f1f5f9; --bg-secondary:#e2e8f0; --bg-card:#ffffff;
+  --border:#e2e8f0; --text-primary:#1e293b; --text-muted:#64748b;
+  --accent:#3b82f6; --accent-hover:#2563eb; --accent-glow:rgba(59,130,246,0.15);
+  --danger:#dc2626; --safe:#16a34a; --warn:#d97706;
+  --sidebar-bg:#ffffff; --input-bg:#f8fafc;
+  --nav-bg:rgba(255,255,255,0.95);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;transition:background 0.3s,color 0.3s;}
+
+/* TOP NAV */
+.top-nav{position:sticky;top:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.nav-brand{font-size:1.15rem;font-weight:800;color:var(--text-primary);text-decoration:none;display:flex;align-items:center;gap:0.4rem;letter-spacing:-0.02em;}
+.brand-accent{color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:0.75rem;}
+.btn-icon{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);width:36px;height:36px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.85rem;transition:all 0.2s;}
+.btn-icon:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.admin-badge{background:var(--accent);color:#fff;font-size:0.72rem;font-weight:700;padding:0.25rem 0.6rem;border-radius:6px;letter-spacing:0.05em;}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 60px);}
+.sidebar{width:220px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:1.25rem 0.75rem;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.sidebar-section-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);padding:0 0.75rem;margin:1rem 0 0.4rem;}
+.sidebar-menu{list-style:none;}
+.sidebar-menu li{margin-bottom:0.2rem;}
+.sidebar-menu a{display:flex;align-items:center;gap:0.65rem;padding:0.5rem 0.75rem;border-radius:8px;font-size:0.875rem;font-weight:500;color:var(--text-muted);text-decoration:none;transition:all 0.15s;cursor:pointer;}
+.sidebar-menu a:hover,.sidebar-menu a.active{background:var(--bg-card);color:var(--text-primary);}
+.sidebar-menu a.active{color:var(--accent);}
+.sidebar-menu a i{width:16px;text-align:center;}
+
+.main{flex:1;padding:1.75rem;overflow-x:hidden;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:1.5rem;}
+.page-header h1{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;}
+.page-header p{font-size:0.875rem;color:var(--text-muted);margin-top:0.2rem;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;margin-bottom:1.75rem;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;}
+.stat-label{font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;}
+.stat-value{font-size:1.75rem;font-weight:800;letter-spacing:-0.03em;line-height:1;}
+.stat-sub{font-size:0.75rem;color:var(--text-muted);margin-top:0.35rem;}
+.stat-icon{font-size:1.1rem;margin-bottom:0.5rem;}
+.icon-blue{color:var(--accent);}
+.icon-red{color:var(--danger);}
+.icon-green{color:var(--safe);}
+.icon-yellow{color:var(--warn);}
+
+/* CHART GRID */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1.75rem;}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+.chart-title{font-size:0.875rem;font-weight:700;margin-bottom:1rem;}
+.chart-wrap{position:relative;height:200px;}
+
+/* CARD */
+.card-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;}
+.card-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;}
+.card-title{font-size:0.9rem;font-weight:700;}
+
+/* SEARCH & FILTERS */
+.search-row{display:flex;gap:0.6rem;flex-wrap:wrap;}
+.search-input{background:var(--input-bg);border:1px solid var(--border);color:var(--text-primary);border-radius:8px;padding:0.45rem 0.85rem;font-size:0.85rem;outline:none;flex:1;min-width:180px;}
+.search-input:focus{border-color:var(--accent);}
+.filter-select{background:var(--input-bg);border:1px solid var(--border);color:var(--text-primary);border-radius:8px;padding:0.45rem 0.75rem;font-size:0.85rem;outline:none;cursor:pointer;}
+.btn-sm-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0.45rem 1rem;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-sm-primary:hover{background:var(--accent-hover);}
+.btn-sm-outline{background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:8px;padding:0.45rem 0.9rem;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-sm-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:var(--danger);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.65rem;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.btn-safe{background:var(--safe);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.65rem;font-size:0.78rem;font-weight:600;cursor:pointer;}
+.btn-warn{background:var(--warn);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.65rem;font-size:0.78rem;font-weight:600;cursor:pointer;}
+
+/* TABLE */
+.table-wrapper{overflow-x:auto;border-radius:10px;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+th{padding:0.65rem 0.85rem;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);border-bottom:1px solid var(--border);}
+td{padding:0.65rem 0.85rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg-secondary);}
+.td-muted{color:var(--text-muted);font-size:0.78rem;}
+
+/* BADGES */
+.badge-risk{display:inline-block;padding:0.2rem 0.55rem;border-radius:999px;font-size:0.72rem;font-weight:700;}
+.badge-high{background:rgba(239,68,68,0.15);color:#ef4444;}
+.badge-medium{background:rgba(245,158,11,0.15);color:#f59e0b;}
+.badge-low{background:rgba(34,197,94,0.15);color:#22c55e;}
+.badge-confirmed{background:rgba(239,68,68,0.15);color:#ef4444;}
+.badge-pending{background:rgba(245,158,11,0.15);color:#f59e0b;}
+.badge-safe{background:rgba(34,197,94,0.15);color:#22c55e;}
+.badge-unverified{background:rgba(139,148,158,0.15);color:#8b949e;}
+
+/* PAGINATION */
+.pagination-row{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;flex-wrap:wrap;gap:0.5rem;}
+.page-info{font-size:0.8rem;color:var(--text-muted);}
+.page-btns{display:flex;gap:0.35rem;}
+.page-btn{background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-primary);border-radius:6px;padding:0.3rem 0.7rem;font-size:0.8rem;cursor:pointer;}
+.page-btn.active,.page-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* TOAST */
+.toast-container{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;}
+.toast{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;font-size:0.85rem;font-weight:500;min-width:260px;box-shadow:0 4px 20px rgba(0,0,0,0.3);animation:toastIn 0.3s ease;}
+.toast.success{border-left:3px solid var(--safe);color:var(--safe);}
+.toast.error{border-left:3px solid var(--danger);color:var(--danger);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* LOADING */
+.loading{text-align:center;padding:2rem;color:var(--text-muted);}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 0.75rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* MOBILE */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .chart-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <a class="nav-brand" href="#">
+    <i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i>
+    Scam<span class="brand-accent">Shield</span>
+  </a>
+  <div class="nav-right">
+    <span class="admin-badge"><i class="fa-solid fa-user-tie me-1"></i>{{ admin }}</span>
+    <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme"><i class="fa-solid fa-circle-half-stroke"></i></button>
+    <a href="/admin/logout" class="btn-icon" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Overview</div>
+    <ul class="sidebar-menu">
+      <li><a onclick="showPanel('overview')" class="active" id="nav-overview"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+    </ul>
+    <div class="sidebar-section-label">Manage</div>
+    <ul class="sidebar-menu">
+      <li><a onclick="showPanel('reports')" id="nav-reports"><i class="fa-solid fa-flag"></i> Reports</a></li>
+      <li><a onclick="showPanel('numbers')" id="nav-numbers"><i class="fa-solid fa-mobile-screen-button"></i> Numbers</a></li>
+      <li><a onclick="showPanel('users')" id="nav-users"><i class="fa-solid fa-users"></i> Users</a></li>
+      <li><a onclick="showPanel('logs')" id="nav-logs"><i class="fa-solid fa-list-check"></i> Check Logs</a></li>
+    </ul>
+    <div class="sidebar-section-label">Export</div>
+    <ul class="sidebar-menu">
+      <li><a href="/admin/api/export-reports" target="_blank"><i class="fa-solid fa-file-csv"></i> Reports CSV</a></li>
+      <li><a href="/admin/api/export-users" target="_blank"><i class="fa-solid fa-file-csv"></i> Users CSV</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── OVERVIEW PANEL ────────────────────────────────────────── -->
+    <div class="panel active" id="panel-overview">
+      <div class="page-header">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome back, <strong>{{ admin }}</strong>. Here's what's happening.</p>
+      </div>
+
+      <div class="stat-grid" id="stat-grid">
+        <div class="loading"><div class="spinner"></div>Loading…</div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fa-solid fa-chart-line icon-blue me-1"></i> Daily Reports (Last 7 Days)</div>
+          <div class="chart-wrap"><canvas id="chartReports"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fa-solid fa-chart-pie icon-red me-1"></i> Scam Types</div>
+          <div class="chart-wrap"><canvas id="chartTypes"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS PANEL ─────────────────────────────────────────── -->
+    <div class="panel" id="panel-reports">
+      <div class="page-header">
+        <h1>Fraud Reports</h1>
+        <p>All user-submitted fraud reports. You can search, filter and delete entries.</p>
+      </div>
+      <div class="card-box">
+        <div class="card-header-row">
+          <span class="card-title">All Reports</span>
+          <div class="search-row">
+            <input class="search-input" id="rpt-search" placeholder="Search number / reason / user…" oninput="debounce(loadReports,400)()"/>
+            <select class="filter-select" id="rpt-status" onchange="loadReports()">
+              <option value="ALL">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED_FRAUD">Confirmed</option>
+              <option value="SAFE">Safe</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Number</th><th>Reason</th><th>Reported By</th><th>Date</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="rpt-tbody"><tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-row">
+          <span class="page-info" id="rpt-info"></span>
+          <div class="page-btns" id="rpt-pages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NUMBERS PANEL ─────────────────────────────────────────── -->
+    <div class="panel" id="panel-numbers">
+      <div class="page-header">
+        <h1>Reported Numbers</h1>
+        <p>Phone numbers flagged by users. Mark them as Confirmed Fraud, Safe, or Unverified.</p>
+      </div>
+      <div class="card-box">
+        <div class="card-header-row">
+          <span class="card-title">Number Registry</span>
+          <div class="search-row">
+            <input class="search-input" id="num-search" placeholder="Search phone number…" oninput="debounce(loadNumbers,400)()"/>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>Phone</th><th>Reports</th><th>Unique Users</th><th>Risk Score</th><th>Last Reported</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="num-tbody"><tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-row">
+          <span class="page-info" id="num-info"></span>
+          <div class="page-btns" id="num-pages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── USERS PANEL ───────────────────────────────────────────── -->
+    <div class="panel" id="panel-users">
+      <div class="page-header">
+        <h1>Users</h1>
+        <p>Registered user accounts. You can search and deactivate accounts.</p>
+      </div>
+      <div class="card-box">
+        <div class="card-header-row">
+          <span class="card-title">All Users</span>
+          <div class="search-row">
+            <input class="search-input" id="usr-search" placeholder="Search name / email / phone…" oninput="debounce(loadUsers,400)()"/>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Reports</th><th>Checks</th><th>Joined</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="usr-tbody"><tr><td colspan="9" class="loading"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-row">
+          <span class="page-info" id="usr-info"></span>
+          <div class="page-btns" id="usr-pages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOGS PANEL ────────────────────────────────────────────── -->
+    <div class="panel" id="panel-logs">
+      <div class="page-header">
+        <h1>Check Logs</h1>
+        <p>Every phone / URL / text check made by users.</p>
+      </div>
+      <div class="card-box">
+        <div class="card-header-row">
+          <span class="card-title">Recent Checks</span>
+          <div class="search-row">
+            <input class="search-input" id="log-search" placeholder="Search query / user / type…" oninput="debounce(loadLogs,400)()"/>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>#</th><th>User</th><th>Query</th><th>Type</th><th>Risk</th><th>Date</th>
+            </tr></thead>
+            <tbody id="log-tbody"><tr><td colspan="6" class="loading"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-row">
+          <span class="page-info" id="log-info"></span>
+          <div class="page-btns" id="log-pages"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ── THEME ─────────────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const t = document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('theme',t);
+}
+(function initTheme(){
+  const t=localStorage.getItem('theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+})();
+
+// ── PANEL NAVIGATION ──────────────────────────────────────────────────────────
+const panels = ['overview','reports','numbers','users','logs'];
+function showPanel(name){
+  panels.forEach(p=>{
+    document.getElementById('panel-'+p).classList.toggle('active',p===name);
+    const nav=document.getElementById('nav-'+p);
+    if(nav) nav.classList.toggle('active',p===name);
+  });
+  if(name==='overview')   loadOverview();
+  if(name==='reports')    loadReports();
+  if(name==='numbers')    loadNumbers();
+  if(name==='users')      loadUsers();
+  if(name==='logs')       loadLogs();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg, type='success'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<i class="fa-solid fa-${type==='success'?'check-circle':'circle-exclamation'} me-2"></i>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ── DEBOUNCE ──────────────────────────────────────────────────────────────────
+function debounce(fn,delay){
+  let t;
+  return function(){clearTimeout(t);t=setTimeout(fn,delay);};
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmtDate(d){
+  if(!d) return '—';
+  const dt=new Date(d);
+  return dt.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function riskBadge(level){
+  const cls={HIGH:'badge-high',MEDIUM:'badge-medium',LOW:'badge-low'}[level]||'badge-unverified';
+  return `<span class="badge-risk ${cls}">${level||'—'}</span>`;
+}
+function statusBadge(s){
+  const map={CONFIRMED_FRAUD:'badge-confirmed',PENDING:'badge-pending',SAFE:'badge-safe',UNVERIFIED:'badge-unverified'};
+  return `<span class="badge-risk ${map[s]||'badge-unverified'}">${s||'—'}</span>`;
+}
+function paginate(total,page,pages,infoId,pagesId,loadFn,pageVar){
+  document.getElementById(infoId).textContent=`${total} total — page ${page} of ${pages}`;
+  const cont=document.getElementById(pagesId); cont.innerHTML='';
+  const addBtn=(label,p,active)=>{
+    const b=document.createElement('button');
+    b.className='page-btn'+(active?' active':'');
+    b.textContent=label;
+    b.onclick=()=>{window[pageVar]=p;loadFn();};
+    cont.appendChild(b);
+  };
+  if(page>1) addBtn('‹ Prev',page-1,false);
+  for(let i=Math.max(1,page-2);i<=Math.min(pages,page+2);i++) addBtn(i,i,i===page);
+  if(page<pages) addBtn('Next ›',page+1,false);
+}
+
+// ── OVERVIEW ──────────────────────────────────────────────────────────────────
+let chartReports=null, chartTypes=null;
+async function loadOverview(){
+  try{
+    const d=await(await fetch('/admin/api/stats')).json();
+    if(d.error){toast(d.error,'error');return;}
+    document.getElementById('stat-grid').innerHTML=`
+      <div class="stat-card"><div class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></div><div class="stat-label">Total Users</div><div class="stat-value">${d.total_users.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-icon icon-red"><i class="fa-solid fa-flag"></i></div><div class="stat-label">Total Reports</div><div class="stat-value">${d.total_reports.toLocaleString()}</div><div class="stat-sub">+${d.today_reports} today</div></div>
+      <div class="stat-card"><div class="stat-icon icon-yellow"><i class="fa-solid fa-magnifying-glass"></i></div><div class="stat-label">Total Checks</div><div class="stat-value">${d.total_checks.toLocaleString()}</div><div class="stat-sub">+${d.today_checks} today</div></div>
+      <div class="stat-card"><div class="stat-icon icon-red"><i class="fa-solid fa-skull-crossbones"></i></div><div class="stat-label">Confirmed Fraud</div><div class="stat-value">${d.confirmed_fraud.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-icon icon-yellow"><i class="fa-solid fa-clock"></i></div><div class="stat-label">Pending Reports</div><div class="stat-value">${d.pending_reports.toLocaleString()}</div></div>
+    `;
+    const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+    const gridC=isDark?'rgba(240,246,252,0.1)':'#e2e8f0';
+    const textC=isDark?'#8b949e':'#64748b';
+    if(chartReports) chartReports.destroy();
+    if(chartTypes)   chartTypes.destroy();
+    chartReports=new Chart(document.getElementById('chartReports'),{
+      type:'bar',
+      data:{labels:d.report_chart_labels,datasets:[{label:'Reports',data:d.report_chart_data,backgroundColor:'rgba(59,130,246,0.6)',borderColor:'#3b82f6',borderWidth:2,borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:textC},grid:{color:gridC}},y:{ticks:{color:textC},grid:{color:gridC},beginAtZero:true}}}
+    });
+    chartTypes=new Chart(document.getElementById('chartTypes'),{
+      type:'doughnut',
+      data:{labels:d.type_labels,datasets:[{data:d.type_data,backgroundColor:['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7','#ec4899'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:textC,font:{size:11}}}}}
+    });
+  }catch(e){toast('Failed to load stats','error');}
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────────
+let rptPage=1;
+async function loadReports(){
+  rptPage=rptPage||1;
+  const q=document.getElementById('rpt-search').value;
+  const st=document.getElementById('rpt-status').value;
+  document.getElementById('rpt-tbody').innerHTML='<tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr>';
+  try{
+    const d=await(await fetch(`/admin/api/reports?page=${rptPage}&q=${encodeURIComponent(q)}&status=${st}`)).json();
+    if(!d.reports){toast('Failed to load reports','error');return;}
+    if(!d.reports.length){document.getElementById('rpt-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No reports found.</td></tr>';return;}
+    document.getElementById('rpt-tbody').innerHTML=d.reports.map(r=>`
+      <tr>
+        <td class="td-muted">${r.id}</td>
+        <td><strong>${r.reported_number}</strong></td>
+        <td>${r.reason||'—'}</td>
+        <td><div>${r.user_name||'—'}</div><div class="td-muted">${r.user_email||''}</div></td>
+        <td class="td-muted">${fmtDate(r.reported_at)}</td>
+        <td>${statusBadge(r.status)}</td>
+        <td><button class="btn-danger" onclick="deleteReport(${r.id})"><i class="fa-solid fa-trash-can"></i></button></td>
+      </tr>`).join('');
+    paginate(d.total,d.page,d.pages,'rpt-info','rpt-pages',loadReports,'rptPage');
+  }catch(e){toast('Error loading reports','error');}
+}
+async function deleteReport(id){
+  if(!confirm('Delete this report? This cannot be undone.')) return;
+  const r=await fetch(`/admin/api/delete-report/${id}`,{method:'POST'});
+  const d=await r.json();
+  if(d.success){toast('Report deleted');loadReports();}
+  else toast(d.error||'Failed','error');
+}
+
+// ── NUMBERS ───────────────────────────────────────────────────────────────────
+let numPage=1;
+async function loadNumbers(){
+  numPage=numPage||1;
+  const q=document.getElementById('num-search').value;
+  document.getElementById('num-tbody').innerHTML='<tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr>';
+  try{
+    const d=await(await fetch(`/admin/api/reported-numbers?page=${numPage}&q=${encodeURIComponent(q)}`)).json();
+    if(!d.numbers){toast('Failed to load numbers','error');return;}
+    if(!d.numbers.length){document.getElementById('num-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No numbers found.</td></tr>';return;}
+    document.getElementById('num-tbody').innerHTML=d.numbers.map(n=>`
+      <tr>
+        <td><strong>${n.phone_number}</strong></td>
+        <td>${n.report_count}</td>
+        <td>${n.unique_reporters}</td>
+        <td>${riskBadge(n.risk_score>=60?'HIGH':n.risk_score>=30?'MEDIUM':'LOW')} ${n.risk_score}%</td>
+        <td class="td-muted">${fmtDate(n.last_reported)}</td>
+        <td>${statusBadge(n.status||'UNVERIFIED')}</td>
+        <td style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+          <button class="btn-danger" onclick="markNumber('${n.phone_number}','CONFIRMED_FRAUD')">Fraud</button>
+          <button class="btn-safe"   onclick="markNumber('${n.phone_number}','SAFE')">Safe</button>
+          <button class="btn-warn"   onclick="markNumber('${n.phone_number}','UNVERIFIED')">Reset</button>
+        </td>
+      </tr>`).join('');
+    paginate(d.total,d.page,d.pages,'num-info','num-pages',loadNumbers,'numPage');
+  }catch(e){toast('Error loading numbers','error');}
+}
+async function markNumber(phone,status){
+  const r=await fetch('/admin/api/mark-number',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,status})});
+  const d=await r.json();
+  if(d.success){toast(d.message);loadNumbers();}
+  else toast(d.error||'Failed','error');
+}
+
+// ── USERS ─────────────────────────────────────────────────────────────────────
+let usrPage=1;
+async function loadUsers(){
+  usrPage=usrPage||1;
+  const q=document.getElementById('usr-search').value;
+  document.getElementById('usr-tbody').innerHTML='<tr><td colspan="9" class="loading"><div class="spinner"></div></td></tr>';
+  try{
+    const d=await(await fetch(`/admin/api/users?page=${usrPage}&q=${encodeURIComponent(q)}`)).json();
+    if(!d.users){toast('Failed to load users','error');return;}
+    if(!d.users.length){document.getElementById('usr-tbody').innerHTML='<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No users found.</td></tr>';return;}
+    document.getElementById('usr-tbody').innerHTML=d.users.map(u=>`
+      <tr>
+        <td class="td-muted">${u.id}</td>
+        <td><strong>${u.full_name}</strong></td>
+        <td class="td-muted">${u.email}</td>
+        <td class="td-muted">${u.phone||'—'}</td>
+        <td>${u.report_count}</td>
+        <td>${u.check_count}</td>
+        <td class="td-muted">${fmtDate(u.created_at)}</td>
+        <td>${u.is_active?'<span class="badge-risk badge-safe">Active</span>':'<span class="badge-risk badge-confirmed">Inactive</span>'}</td>
+        <td>${u.is_active?`<button class="btn-danger" onclick="deactivateUser(${u.id})"><i class="fa-solid fa-ban"></i> Ban</button>`:'<span class="td-muted">—</span>'}</td>
+      </tr>`).join('');
+    paginate(d.total,d.page,d.pages,'usr-info','usr-pages',loadUsers,'usrPage');
+  }catch(e){toast('Error loading users','error');}
+}
+async function deactivateUser(id){
+  if(!confirm('Deactivate this user? They will not be able to login.')) return;
+  const r=await fetch(`/admin/api/delete-user/${id}`,{method:'POST'});
+  const d=await r.json();
+  if(d.success){toast('User deactivated');loadUsers();}
+  else toast(d.error||'Failed','error');
+}
+
+// ── LOGS ──────────────────────────────────────────────────────────────────────
+let logPage=1;
+async function loadLogs(){
+  logPage=logPage||1;
+  const q=document.getElementById('log-search').value;
+  document.getElementById('log-tbody').innerHTML='<tr><td colspan="6" class="loading"><div class="spinner"></div></td></tr>';
+  try{
+    const d=await(await fetch(`/admin/api/logs?page=${logPage}&q=${encodeURIComponent(q)}`)).json();
+    if(!d.logs){toast('Failed to load logs','error');return;}
+    if(!d.logs.length){document.getElementById('log-tbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:1.5rem;color:var(--text-muted);">No logs found.</td></tr>';return;}
+    document.getElementById('log-tbody').innerHTML=d.logs.map(l=>`
+      <tr>
+        <td class="td-muted">${l.id}</td>
+        <td><div>${l.user_name||'—'}</div><div class="td-muted">${l.user_email||''}</div></td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${l.query}">${l.query}</td>
+        <td><span class="badge-risk badge-unverified">${l.query_type||'—'}</span></td>
+        <td>${riskBadge(l.risk_level||'LOW')} ${l.risk_score}%</td>
+        <td class="td-muted">${fmtDate(l.checked_at)}</td>
+      </tr>`).join('');
+    paginate(d.total,d.page,d.pages,'log-info','log-pages',loadLogs,'logPage');
+  }catch(e){toast('Error loading logs','error');}
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadOverview();
+</script>
+</body>
+</html>

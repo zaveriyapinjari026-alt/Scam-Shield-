@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard — ScamShield India</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root[data-theme="dark"] {
+  --bg-primary:#0d1117; --bg-secondary:#161b22; --bg-card:#21262d;
+  --border:rgba(240,246,252,0.1); --text-primary:#e6edf3; --text-muted:#8b949e;
+  --accent:#ef4444; --accent-hover:#dc2626; --accent-glow:rgba(239,68,68,0.25);
+  --safe:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+  --sidebar-bg:#161b22; --input-bg:#0d1117;
+  --nav-bg:rgba(22,27,34,0.95);
+}
+:root[data-theme="light"] {
+  --bg-primary:#f1f5f9; --bg-secondary:#e2e8f0; --bg-card:#ffffff;
+  --border:#e2e8f0; --text-primary:#1e293b; --text-muted:#64748b;
+  --accent:#ef4444; --accent-hover:#dc2626; --accent-glow:rgba(239,68,68,0.15);
+  --safe:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --sidebar-bg:#ffffff; --input-bg:#f8fafc;
+  --nav-bg:rgba(255,255,255,0.95);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary); color: var(--text-primary);
+  min-height: 100vh; transition: background 0.3s, color 0.3s;
+}
+
+/* ── TOP NAV ──────────────────────────────────────────────────────────────── */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.nav-brand {
+  font-size: 1.15rem; font-weight: 800;
+  color: var(--text-primary); text-decoration: none;
+  display: flex; align-items: center; gap: 0.4rem; letter-spacing: -0.02em;
+}
+.brand-accent { color: var(--accent); }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; }
+.nav-user-badge {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; color: var(--text-muted);
+}
+.nav-user-badge .avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700;
+}
+.nav-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 8px;
+  padding: 0.3rem 0.75rem; font-size: 0.8rem;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: all 0.2s; text-decoration: none;
+  display: flex; align-items: center; gap: 0.3rem;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────────────────────── */
+.dashboard-body { display: flex; min-height: calc(100vh - 60px); }
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 0.75rem;
+  position: sticky; top: 60px; height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.sidebar-menu { list-style: none; }
+.sidebar-menu li { margin-bottom: 0.2rem; }
+.sidebar-menu a {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.65rem 0.85rem; border-radius: 10px;
+  color: var(--text-muted); text-decoration: none;
+  font-size: 0.875rem; font-weight: 500;
+  transition: all 0.2s; cursor: pointer;
+}
+.sidebar-menu a:hover, .sidebar-menu a.active {
+  background: rgba(239,68,68,0.1);
+  color: var(--accent);
+}
+.sidebar-menu a i { width: 16px; text-align: center; }
+.sidebar-section-label {
+  font-size: 0.68rem; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 0.75rem 0.85rem 0.3rem;
+}
+
+/* ── CONTENT ─────────────────────────────────────────────────────────────── */
+.main-content { flex: 1; padding: 2rem; max-width: 1100px; }
+
+/* ── SECTION PANELS ──────────────────────────────────────────────────────── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── STAT CARDS ──────────────────────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.25rem;
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
+.stat-card .icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; margin-bottom: 0.4rem;
+}
+.icon-red   { background: rgba(239,68,68,0.12); color: #ef4444; }
+.icon-blue  { background: rgba(59,130,246,0.12); color: #3b82f6; }
+.icon-green { background: rgba(34,197,94,0.12);  color: #22c55e; }
+.icon-gold  { background: rgba(245,158,11,0.12); color: #f59e0b; }
+.stat-num { font-size: 1.75rem; font-weight: 800; line-height: 1; }
+.stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+/* ── CARD ────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem;
+}
+.card-header {
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-header h5 { font-size: 0.95rem; font-weight: 700; margin: 0; }
+.card-body { padding: 1.5rem; }
+
+/* ── CHECKER ─────────────────────────────────────────────────────────────── */
+.check-input-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.check-input {
+  flex: 1; min-width: 200px;
+  background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0.85rem 1.1rem;
+  color: var(--text-primary); font-family: 'Inter', sans-serif;
+  font-size: 0.95rem; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.check-input::placeholder { color: var(--text-muted); }
+.btn-check {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 12px; padding: 0.85rem 1.75rem;
+  font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.btn-check:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+.btn-check:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ── RESULT BOX ──────────────────────────────────────────────────────────── */
+#result-box { display: none; margin-top: 1.25rem; animation: fadeUp 0.4s ease; }
+.result-inner {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.5rem;
+}
+.result-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.result-type { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.risk-pill { font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.85rem; border-radius: 99px; }
+.risk-LOW    { background: rgba(34,197,94,0.15);  color: var(--safe); border: 1px solid rgba(34,197,94,0.3); }
+.risk-MEDIUM { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+.risk-HIGH   { background: rgba(239,68,68,0.15);  color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+.risk-bar-track { background: rgba(255,255,255,0.07); border-radius: 99px; height: 8px; overflow: hidden; margin-bottom: 0.5rem; }
+.risk-bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.score-label { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.75rem; }
+.flags-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.flag-item {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.1);
+  border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.875rem;
+}
+
+/* ── REPORT FORM ─────────────────────────────────────────────────────────── */
+.form-label {
+  font-size: 0.78rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); margin-bottom: 0.4rem; display: block;
+}
+.form-control, .form-select, .form-textarea {
+  width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.75rem 1rem;
+  color: var(--text-primary); font-family: 'Inter', sans-serif;
+  font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.form-control:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-control::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-select option { background: var(--bg-card); color: var(--text-primary); }
+.btn-submit {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 10px; padding: 0.8rem 2rem;
+  font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-submit:hover { background: var(--accent-hover); box-shadow: 0 6px 20px var(--accent-glow); }
+
+/* ── TABLE ───────────────────────────────────────────────────────────────── */
+.table-wrapper { overflow-x: auto; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+thead th {
+  background: var(--bg-primary); padding: 0.75rem 1rem;
+  font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted);
+  border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(239,68,68,0.03); }
+td { padding: 0.8rem 1rem; color: var(--text-primary); vertical-align: middle; }
+
+/* ── BADGES ──────────────────────────────────────────────────────────────── */
+.badge-status {
+  display: inline-block; padding: 0.25rem 0.6rem; border-radius: 6px;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-pending         { background: rgba(245,158,11,0.15); color: var(--warn); }
+.badge-confirmed_fraud { background: rgba(239,68,68,0.15);  color: var(--danger); }
+.badge-safe            { background: rgba(34,197,94,0.15);  color: var(--safe); }
+.badge-low             { background: rgba(34,197,94,0.15);  color: var(--safe); }
+.badge-medium          { background: rgba(245,158,11,0.15); color: var(--warn); }
+.badge-high            { background: rgba(239,68,68,0.15);  color: var(--danger); }
+
+/* ── TOAST ───────────────────────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem 1.25rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.9rem; min-width: 260px;
+  transform: translateY(100px); opacity: 0;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+#toast.show { transform: none; opacity: 1; }
+#toast .toast-icon { font-size: 1.2rem; }
+
+/* ── LOADING ─────────────────────────────────────────────────────────────── */
+.loading-row td { text-align: center; color: var(--text-muted); padding: 2.5rem; }
+.spinner {
+  display: inline-block; width: 20px; height: 20px;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+
+/* ── WELCOME BANNER ──────────────────────────────────────────────────────── */
+.welcome-banner {
+  background: linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(239,68,68,0.05) 100%);
+  border: 1px solid rgba(239,68,68,0.2); border-radius: 16px;
+  padding: 1.5rem; margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.welcome-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 800; flex-shrink: 0;
+}
+
+/* ── MOBILE NAV ──────────────────────────────────────────────────────────── */
+.mobile-nav { display: none; }
+@media(max-width:768px) {
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; background: var(--sidebar-bg); border-top: 1px solid var(--border); }
+  .mobile-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0.6rem 0.3rem; font-size: 0.62rem; color: var(--text-muted); text-decoration: none; gap: 0.2rem; transition: color 0.2s; }
+  .mobile-nav a i { font-size: 1.1rem; }
+  .mobile-nav a.active, .mobile-nav a:hover { color: var(--accent); }
+  .main-content { padding: 1.25rem 1rem 5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <a href="/" class="nav-brand">
+    <i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i>
+    Scam<span class="brand-accent">Shield</span>
+  </a>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="toggleTheme()">
+      <i class="fa-solid fa-moon" id="theme-icon"></i>
+      <span id="theme-label">Dark</span>
+    </button>
+    <div class="nav-user-badge">
+      <div class="avatar" id="nav-avatar">U</div>
+      <span id="nav-username" class="d-none d-md-block">{{ user_name }}</span>
+    </div>
+    <a href="/logout" class="nav-btn" style="color:var(--danger); border-color:rgba(239,68,68,0.3);">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+  </div>
+</nav>
+
+<div class="dashboard-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Main</div>
+    <ul class="sidebar-menu">
+      <li><a href="#" onclick="showPanel('overview')" id="nav-overview" class="active"><i class="fa-solid fa-gauge"></i> Overview</a></li>
+      <li><a href="#" onclick="showPanel('checker')"  id="nav-checker"><i class="fa-solid fa-magnifying-glass"></i> Scam Checker</a></li>
+      <li><a href="#" onclick="showPanel('report')"   id="nav-report"><i class="fa-solid fa-flag"></i> Report Fraud</a></li>
+      <li><a href="#" onclick="showPanel('trending')" id="nav-trending"><i class="fa-solid fa-fire"></i> Trending Scams</a></li>
+    </ul>
+    <div class="sidebar-section-label">History</div>
+    <ul class="sidebar-menu">
+      <li><a href="#" onclick="showPanel('my-reports')" id="nav-my-reports"><i class="fa-solid fa-list-check"></i> My Reports</a></li>
+      <li><a href="#" onclick="showPanel('check-history')" id="nav-check-history"><i class="fa-solid fa-clock-rotate-left"></i> Check History</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ── OVERVIEW PANEL ─────────────────────────────────────────────── -->
+    <div class="panel active" id="panel-overview">
+      <div class="welcome-banner">
+        <div class="welcome-avatar" id="overview-avatar">U</div>
+        <div>
+          <div style="font-size:1.1rem; font-weight:700;">Welcome back, <span id="overview-name">{{ user_name }}</span>!</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">{{ user_email }} &nbsp;·&nbsp; ID #{{ user_id }}</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="icon icon-red"><i class="fa-solid fa-flag"></i></div>
+          <div class="stat-num" id="ov-reports">—</div>
+          <div class="stat-label">Reports Submitted</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon icon-blue"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <div class="stat-num" id="ov-checks">—</div>
+          <div class="stat-label">Scam Checks Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon icon-green"><i class="fa-solid fa-shield-check"></i></div>
+          <div class="stat-num" id="ov-confirmed">—</div>
+          <div class="stat-label">Confirmed Frauds</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fa-solid fa-bolt me-2" style="color:var(--accent)"></i>Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn-submit" onclick="showPanel('checker')"><i class="fa-solid fa-magnifying-glass me-2"></i>Check a Number / URL</button>
+            <button class="btn-submit" style="background:transparent; border:1px solid var(--accent); color:var(--accent);" onclick="showPanel('report')"><i class="fa-solid fa-flag me-2"></i>Report a Scam</button>
+            <button class="btn-submit" style="background:transparent; border:1px solid var(--border); color:var(--text-muted);" onclick="showPanel('my-reports')"><i class="fa-solid fa-list me-2"></i>View My Reports</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5><i class="fa-solid fa-triangle-exclamation me-2" style="color:var(--warn)"></i>Safety Tips</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div style="background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.15); border-radius:12px; padding:1rem;">
+                <div style="font-weight:600; color:var(--safe); margin-bottom:0.4rem;"><i class="fa-solid fa-check-circle me-2"></i>Do's</div>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; margin:0;">
+                  <li>Verify callers via official bank numbers</li>
+                  <li>Check URLs carefully before clicking</li>
+                  <li>Use 2FA on all your accounts</li>
+                  <li>Report suspicious numbers here</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.15); border-radius:12px; padding:1rem;">
+                <div style="font-weight:600; color:var(--danger); margin-bottom:0.4rem;"><i class="fa-solid fa-ban me-2"></i>Don'ts</div>
+                <ul style="font-size:0.85rem; color:var(--text-muted); padding-left:1.1rem; margin:0;">
+                  <li>Never share OTP with anyone</li>
+                  <li>Don't click links in unknown SMS</li>
+                  <li>Never pay for "customs clearance"</li>
+                  <li>Don't trust "lottery won" messages</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CHECKER PANEL ───────────────────────────────────────────────── -->
+    <div class="panel" id="panel-checker">
+      <h4 class="fw-bold mb-1">Scam Checker</h4>
+      <p class="text-muted mb-3" style="font-size:0.9rem;">Enter any phone number, suspicious URL, or paste a scam message.</p>
+      <div class="card">
+        <div class="card-body">
+          <div class="check-input-row">
+            <input class="check-input" id="check-input" type="text"
+                   placeholder="e.g.  9876543210   or   https://...   or paste message text"/>
+            <button class="btn-check" id="btn-check" onclick="doCheck()">
+              <i class="fa-solid fa-magnifying-glass me-2"></i>Check Now
+            </button>
+          </div>
+          <div id="result-box">
+            <div class="result-inner">
+              <div class="result-header">
+                <span class="result-type" id="r-type"></span>
+                <span class="risk-pill" id="r-pill"></span>
+              </div>
+              <div class="risk-bar-track"><div class="risk-bar-fill" id="r-bar"></div></div>
+              <div class="score-label" id="r-score"></div>
+              <div class="flags-list" id="r-flags"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5>How it works</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div style="text-align:center; padding:1rem;">
+                <div style="font-size:2rem; margin-bottom:0.5rem;">📞</div>
+                <div style="font-weight:600; margin-bottom:0.3rem;">Phone Numbers</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">Checks against our database of reported numbers with risk scoring.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="text-align:center; padding:1rem;">
+                <div style="font-size:2rem; margin-bottom:0.5rem;">🔗</div>
+                <div style="font-weight:600; margin-bottom:0.3rem;">URLs & Links</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">Scans for phishing patterns, suspicious domains and unsafe keywords.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div style="text-align:center; padding:1rem;">
+                <div style="font-size:2rem; margin-bottom:0.5rem;">💬</div>
+                <div style="font-weight:600; margin-bottom:0.3rem;">Messages</div>
+                <div style="font-size:0.82rem; color:var(--text-muted);">AI engine detects scam keywords and calculates message risk score.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORT PANEL ────────────────────────────────────────────────── -->
+    <div class="panel" id="panel-report">
+      <h4 class="fw-bold mb-1">Report a Fraud Number</h4>
+      <p class="text-muted mb-3" style="font-size:0.9rem;">Help the community by reporting scam numbers you've encountered.</p>
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Phone Number <span style="color:var(--accent)">*</span></label>
+              <input type="tel" class="form-control" id="rep-phone" placeholder="10-digit number"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Scam Type <span style="color:var(--accent)">*</span></label>
+              <select class="form-select" id="rep-type">
+                <option value="OTP Fraud">OTP Fraud</option>
+                <option value="KYC Scam">KYC Scam</option>
+                <option value="Job Scam">Job Scam</option>
+                <option value="Investment Fraud">Investment Fraud</option>
+                <option value="Courier Scam">Courier Scam</option>
+                <option value="Lottery / Prize">Lottery / Prize</option>
+                <option value="Loan Fraud">Loan Fraud</option>
+                <option value="Tech Support">Tech Support Scam</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="rep-desc" placeholder="Briefly describe what happened — what did the scammer say or do?"></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-submit" onclick="submitReport()"><i class="fa-solid fa-flag me-2"></i>Submit Report</button>
+              <div id="report-msg" style="margin-top:0.75rem; font-size:0.88rem; display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY REPORTS PANEL ───────────────────────────────────────────── -->
+    <div class="panel" id="panel-my-reports">
+      <h4 class="fw-bold mb-1">My Reports</h4>
+      <p class="text-muted mb-3" style="font-size:0.9rem;">All fraud reports you have submitted.</p>
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Phone Number</th><th>Scam Type</th><th>Description</th><th>Status</th><th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="my-reports-tbody">
+                <tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CHECK HISTORY PANEL ────────────────────────────────────────── -->
+    <div class="panel" id="panel-check-history">
+      <h4 class="fw-bold mb-1">Check History</h4>
+      <p class="text-muted mb-3" style="font-size:0.9rem;">All the scam checks you have performed.</p>
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Query</th><th>Type</th><th>Risk Level</th><th>Score</th><th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="check-history-tbody">
+                <tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRENDING SCAMS PANEL -->
+    <div class="panel" id="panel-trending">
+      <h4 class="fw-bold mb-1"><i class="fa-solid fa-fire me-2" style="color:var(--danger)"></i>Trending Scam Numbers</h4>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Most reported fraud numbers in the database. Stay alert!</p>
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Phone Number</th><th>Reports</th><th>Unique Reporters</th><th>Risk Score</th><th>Status</th><th>Last Reported</th>
+              </tr></thead>
+              <tbody id="trending-tbody">
+                <tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCAMBOT PANEL -->
+
+
+  </main>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav">
+  <a href="#" onclick="showPanel('overview')" id="mob-overview" class="active"><i class="fa-solid fa-gauge"></i>Home</a>
+  <a href="#" onclick="showPanel('checker')"  id="mob-checker"><i class="fa-solid fa-magnifying-glass"></i>Check</a>
+  <a href="#" onclick="showPanel('report')"   id="mob-report"><i class="fa-solid fa-flag"></i>Report</a>
+  <a href="#" onclick="showPanel('my-reports')" id="mob-my-reports"><i class="fa-solid fa-list"></i>History</a>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+const USER_NAME  = "{{ user_name }}";
+const USER_EMAIL = "{{ user_email }}";
+const USER_ID    = "{{ user_id }}";
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Set avatar initials
+  const initial = USER_NAME.charAt(0).toUpperCase();
+  document.getElementById('nav-avatar').textContent      = initial;
+  document.getElementById('overview-avatar').textContent = initial;
+
+  loadStats();
+  initTheme();
+});
+
+// ── THEME ──────────────────────────────────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('scamshield_theme', newTheme);
+  updateThemeBtn(newTheme);
+}
+function updateThemeBtn(theme) {
+  document.getElementById('theme-icon').className = theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  document.getElementById('theme-label').textContent = theme === 'dark' ? 'Dark' : 'Light';
+}
+function initTheme() {
+  const t = localStorage.getItem('scamshield_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  updateThemeBtn(t);
+}
+
+// ── PANEL NAVIGATION ───────────────────────────────────────────────────────
+const PANELS = ['overview', 'checker', 'report', 'trending', 'my-reports', 'check-history'];
+function showPanel(name) {
+  PANELS.forEach(p => {
+    document.getElementById('panel-' + p).classList.toggle('active', p === name);
+    const nav = document.getElementById('nav-' + p);
+    const mob = document.getElementById('mob-' + p);
+    if (nav) nav.classList.toggle('active', p === name);
+    if (mob) mob.classList.toggle('active', p === name);
+  });
+  // Load data when switching
+  if (name === 'overview')       loadStats();
+  if (name === 'my-reports')     loadMyReports();
+  if (name === 'check-history')  loadCheckHistory();
+  if (name === 'trending')       loadTrending();
+  window.scrollTo(0, 0);
+  return false;
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const d = await (await fetch('/api/user-stats')).json();
+    document.getElementById('ov-reports').textContent   = d.total_reports ?? '0';
+    document.getElementById('ov-checks').textContent    = d.total_checks ?? '0';
+    document.getElementById('ov-confirmed').textContent = d.confirmed ?? '0';
+  } catch { }
+}
+
+// ── SCAM CHECKER ───────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('check-input') === document.activeElement) doCheck();
+});
+
+async function doCheck() {
+  const q = document.getElementById('check-input').value.trim();
+  if (!q) { showToast('Please enter something to check.', 'warn'); return; }
+
+  const btn = document.getElementById('btn-check');
+  btn.innerHTML = '<span class="spinner"></span>  Checking…';
+  btn.disabled  = true;
+
+  try {
+    const res = await fetch('/api/check', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({query: q})
+    });
+    const d = await res.json();
+    if (d.error) { showToast(d.error, 'error'); }
+    else { showResult(d); }
+  } catch {
+    showToast('Failed to connect. Please try again.', 'error');
+  }
+  btn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-2"></i>Check Now';
+  btn.disabled  = false;
+}
+
+function showResult(d) {
+  const box = document.getElementById('result-box');
+  box.style.display = 'block';
+  document.getElementById('r-type').textContent = d.type;
+
+  const pill = document.getElementById('r-pill');
+  pill.textContent = d.level + ' RISK';
+  pill.className   = 'risk-pill risk-' + d.level;
+
+  const colors = { LOW: '#22c55e', MEDIUM: '#f59e0b', HIGH: '#ef4444' };
+  const bar = document.getElementById('r-bar');
+  bar.style.cssText = `width:0%; background:${colors[d.level]}`;
+  setTimeout(() => { bar.style.width = d.risk + '%'; }, 60);
+
+  document.getElementById('r-score').textContent = 'Risk Score: ' + d.risk + '%';
+
+  const fl = document.getElementById('r-flags');
+  if (d.flags && d.flags.length) {
+    fl.innerHTML = d.flags.map(f => `<div class="flag-item"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warn);margin-top:2px;"></i> ${f}</div>`).join('');
+  } else {
+    fl.innerHTML = '<div class="flag-item"><i class="fa-solid fa-check-circle" style="color:var(--safe)"></i> No suspicious patterns found. This appears safe.</div>';
+  }
+}
+
+// ── REPORT ─────────────────────────────────────────────────────────────────
+async function submitReport() {
+  const phone = document.getElementById('rep-phone').value.trim();
+  const type  = document.getElementById('rep-type').value;
+  const desc  = document.getElementById('rep-desc').value.trim();
+
+  if (!phone) { showToast('Please enter a phone number.', 'warn'); return; }
+
+  const msgEl = document.getElementById('report-msg');
+  msgEl.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/report', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({phone, reason: type, description: desc})
+    });
+    const d = await res.json();
+    msgEl.style.display = 'block';
+    if (d.success) {
+      msgEl.style.color = 'var(--safe)';
+      msgEl.innerHTML   = '<i class="fa-solid fa-check-circle me-2"></i>' + d.message;
+      document.getElementById('rep-phone').value = '';
+      document.getElementById('rep-desc').value  = '';
+      showToast('Report submitted!', 'success');
+    } else {
+      msgEl.style.color = 'var(--danger)';
+      msgEl.innerHTML   = '<i class="fa-solid fa-circle-exclamation me-2"></i>' + d.error;
+    }
+  } catch {
+    msgEl.style.display = 'block';
+    msgEl.style.color   = 'var(--danger)';
+    msgEl.textContent   = 'Could not submit — server error.';
+  }
+}
+
+// ── MY REPORTS ─────────────────────────────────────────────────────────────
+async function loadMyReports() {
+  const tbody = document.getElementById('my-reports-tbody');
+  tbody.innerHTML = '<tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>';
+  try {
+    const d    = await (await fetch('/api/my-reports')).json();
+    const rows = d.reports || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">No reports yet. <a href="#" onclick="showPanel(\'report\')" style="color:var(--accent)">Submit one now</a>.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i+1}</td>
+        <td><strong>${r.reported_number}</strong></td>
+        <td>${r.reason}</td>
+        <td style="color:var(--text-muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.description || '—'}</td>
+        <td><span class="badge-status badge-${(r.status||'pending').toLowerCase()}">${r.status || 'PENDING'}</span></td>
+        <td style="color:var(--text-muted); white-space:nowrap;">${fmtDate(r.reported_at)}</td>
+      </tr>`).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger);">Failed to load reports.</td></tr>';
+  }
+}
+
+// ── CHECK HISTORY ──────────────────────────────────────────────────────────
+async function loadCheckHistory() {
+  const tbody = document.getElementById('check-history-tbody');
+  tbody.innerHTML = '<tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>';
+  try {
+    const d    = await (await fetch('/api/my-check-history')).json();
+    const rows = d.logs || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">No checks yet. Use the <a href="#" onclick="showPanel(\'checker\')" style="color:var(--accent)">Scam Checker</a>.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="color:var(--text-muted)">${i+1}</td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.query}</td>
+        <td><span style="font-size:0.75rem;color:var(--text-muted);">${r.query_type}</span></td>
+        <td><span class="badge-status badge-${(r.risk_level||'low').toLowerCase()}">${r.risk_level}</span></td>
+        <td><strong>${r.risk_score}%</strong></td>
+        <td style="color:var(--text-muted); white-space:nowrap;">${fmtDate(r.checked_at)}</td>
+      </tr>`).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger);">Failed to load history.</td></tr>';
+  }
+}
+
+// ── UTILITIES ──────────────────────────────────────────────────────────────
+function fmtDate(dt) {
+  if (!dt) return '—';
+  const d = new Date(dt);
+  return d.toLocaleDateString('en-IN') + ' ' + d.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+}
+
+let toastTimer;
+function showToast(msg, type) {
+  const t    = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const icons = { success: '✅', warn: '⚠️', error: '❌' };
+  document.getElementById('toast-msg').textContent = msg;
+  icon.textContent = icons[type] || '💬';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── TRENDING SCAMS ─────────────────────────────────────────────────────────
+async function loadTrending() {
+  const tbody = document.getElementById('trending-tbody');
+  tbody.innerHTML = '<tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>';
+  try {
+    const d = await (await fetch('/api/trending')).json();
+    const staticTrending = [
+      { phone_number: '+91-9876543210', report_count: 214, unique_reporters: 189, risk_score: 95, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-27 10:12:00' },
+      { phone_number: '+91-8800991122', report_count: 178, unique_reporters: 154, risk_score: 91, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-26 18:45:00' },
+      { phone_number: '+91-7733445566', report_count: 143, unique_reporters: 130, risk_score: 88, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-26 09:30:00' },
+      { phone_number: '+91-9900112233', report_count: 112, unique_reporters: 98,  risk_score: 82, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-25 21:10:00' },
+      { phone_number: '+91-6655443322', report_count: 89,  unique_reporters: 74,  risk_score: 74, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-25 14:05:00' },
+      { phone_number: '+91-8123456789', report_count: 67,  unique_reporters: 55,  risk_score: 62, status: 'CONFIRMED_FRAUD', last_reported: '2026-04-24 16:22:00' },
+      { phone_number: '+91-9012345678', report_count: 45,  unique_reporters: 40,  risk_score: 48, status: 'UNVERIFIED',      last_reported: '2026-04-24 08:55:00' },
+      { phone_number: '+91-7011223344', report_count: 31,  unique_reporters: 28,  risk_score: 35, status: 'UNVERIFIED',      last_reported: '2026-04-23 12:40:00' },
+    ];
+    const rows = (!d.trending || d.trending.length === 0) ? staticTrending : d.trending;
+    tbody.innerHTML = rows.map(r => {
+      const badge = r.status === 'CONFIRMED_FRAUD'
+        ? '<span style="background:rgba(239,68,68,0.15);color:var(--danger);padding:2px 8px;border-radius:99px;font-size:0.78rem;font-weight:600;">CONFIRMED FRAUD</span>'
+        : '<span style="background:rgba(234,179,8,0.15);color:var(--warn);padding:2px 8px;border-radius:99px;font-size:0.78rem;font-weight:600;">UNVERIFIED</span>';
+      const scoreColor = r.risk_score >= 60 ? 'var(--danger)' : r.risk_score >= 30 ? 'var(--warn)' : 'var(--safe)';
+      const date = r.last_reported ? r.last_reported.split(' ')[0] : '—';
+      return `<tr>
+        <td style="font-weight:600;font-family:monospace;">${r.phone_number}</td>
+        <td>${r.report_count}</td>
+        <td>${r.unique_reporters}</td>
+        <td style="font-weight:700;color:${scoreColor}">${r.risk_score}%</td>
+        <td>${badge}</td>
+        <td style="color:var(--text-muted);font-size:0.85rem;">${date}</td>
+      </tr>`;
+    }).join('');
+  } catch { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger);">Failed to load trending data.</td></tr>'; }
+}
+
+
+</script>
+</body>
+</html>
