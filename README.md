@@ -1,4 +1,4 @@
-# ScamShield India v4 🛡️
+# ScamShield India  🛡️
 Fraud Detection & Reporting System with Admin Dashboard
 
 ---
